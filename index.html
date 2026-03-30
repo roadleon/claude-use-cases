@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude ユースケース 85選</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f3;color:#1a1a18;padding:1.5rem}
+h1{font-size:22px;font-weight:500;margin-bottom:1rem}
+.header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:0.75rem}
+.count{font-size:13px;color:#888;margin-left:auto}
+input[type=text]{padding:5px 12px;font-size:13px;border-radius:8px;border:0.5px solid #ccc;background:#fff;color:#1a1a18;width:200px;outline:none}
+input[type=text]:focus{border-color:#999}
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:1rem;border-bottom:1px solid #e0dfd8;margin-bottom:1rem}
+.filter-btn{background:transparent;border:0.5px solid #bbb;border-radius:8px;padding:4px 13px;font-size:13px;cursor:pointer;color:#555;font-family:inherit;transition:all 0.15s}
+.filter-btn:hover{border-color:#888;color:#333}
+.filter-btn.active{background:#e6f1fb;border-color:#85b7eb;color:#185fa5}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.card{background:#fff;border:0.5px solid #ddd;border-radius:12px;padding:0.9rem 1rem;transition:border-color 0.15s}
+.card:hover{border-color:#aaa}
+.cat-badge{display:inline-block;font-size:11px;padding:2px 9px;border-radius:8px;margin-bottom:7px;font-weight:500}
+.card-title{font-size:13px;font-weight:500;color:#1a1a18;line-height:1.45;margin-bottom:4px}
+.card-desc{font-size:12px;color:#777;line-height:1.5}
+.no-results{padding:2rem;text-align:center;color:#aaa;font-size:14px;grid-column:1/-1}
+
+.cat-Education{background:#e1f5ee;color:#085041}
+.cat-Personal{background:#eeedfe;color:#3c3489}
+.cat-Professional{background:#e6f1fb;color:#0c447c}
+.cat-Nonprofits{background:#faeeda;color:#633806}
+.cat-Finance{background:#eaf3de;color:#27500a}
+.cat-Legal{background:#fcebeb;color:#791f1f}
+.cat-Research{background:#fbeaf0;color:#72243e}
+.cat-Marketing{background:#faece7;color:#712b13}
+.cat-Sales{background:#f1efe8;color:#444441}
+.cat-HR{background:#dbeeff;color:#185fa5}
+.cat-Life-Sciences{background:#9fe1cb;color:#04342c}
+.cat-Cowork{background:#cecbf6;color:#26215c}
+.cat-Chrome{background:#f1efe8;color:#5f5e5a}
+
+@media(max-width:600px){
+  .grid{grid-template-columns:1fr}
+  .count{margin-left:0}
+}
+</style>
+</head>
+<body>
+
+<h1>Claude ユースケース 85選</h1>
+
+<div class="header">
+  <input id="search" placeholder="キーワードで検索…" type="text" oninput="render()">
+  <span class="count" id="count-label">全85件</span>
+</div>
+
+<div class="filter-bar" id="filters"></div>
+<div class="grid" id="grid"></div>
+
+<script>
+const data=[
+  {t:"キャンペーン目標の実現可能性を視覚化",d:"寄付ピラミッドをインタラクティブに描画し、必要な件数と見込み客数を一目で把握",cat:"Nonprofits",url:"https://claude.com/resources/use-cases/see-what-your-campaign-goal-actually-requires"},
+  {t:"予算シナリオを並べて比較",d:"予算配分と変動要素を入力すると3つのシナリオをトグル表示",cat:"Nonprofits",url:"https://claude.com/resources/use-cases/see-budget-futures-side-by-side"},
+  {t:"ドナー維持率 vs 新規獲得を可視化",d:"スライダーで保持率・獲得率を動かし、5年間の寄付予測曲線をリアルタイム更新",cat:"Nonprofits",url:"https://claude.com/resources/use-cases/see-why-donor-retention-beats-acquisition"},
+  {t:"セオリー・オブ・チェンジを描く",d:"プログラムを説明するとインプットから成果への因果連鎖図を生成",cat:"Nonprofits",url:"https://claude.com/resources/use-cases/see-your-theory-of-change-in-chat-with-claude"},
+  {t:"助成金提案のアセンブリライン",d:"成功した提案からモジュール型コンテンツライブラリを構築し財団向け申請書を作成",cat:"Nonprofits",url:"https://claude.com/resources/use-cases/grant-proposal-assembly-line"},
+  {t:"プログラムツールキットを開発",d:"ロジックモデル・評価計画・リソースガイド付きのプログラム設計フレームワークを生成",cat:"Nonprofits",url:"https://claude.com/resources/use-cases/develop-a-program-toolkit"},
+  {t:"プログラムデータを可視化",d:"統計スプレッドシートをチャート・インフォグラフィック・ダッシュボードに変換",cat:"Nonprofits",url:"https://claude.com/resources/use-cases/visualize-program-data"},
+  {t:"ボランティア管理システムを作成",d:"役割説明・オンボーディング・コミュニケーションテンプレート・追跡ツールを生成",cat:"Nonprofits",url:"https://claude.com/resources/use-cases/create-a-volunteer-management-system"},
+  {t:"ファンドレイジングのパフォーマンスを分析",d:"メール・イベント・ダイレクトメール・SNSを横断して最高リターンの投資先を特定",cat:"Nonprofits",url:"https://claude.com/resources/use-cases/analyze-fundraising-performance"},
+  {t:"AIポリシーを生成",d:"データプライバシー・適切なユースケース・職員ガイドラインを含む組織固有のAIポリシーを作成",cat:"Nonprofits",url:"https://claude.com/resources/use-cases/generate-an-ai-policy"},
+  {t:"インパクトレポートを作成",d:"生のプログラムデータから説得力のあるナラティブとデータビジュアライゼーションを生成",cat:"Nonprofits",url:"https://claude.com/resources/use-cases/write-an-impact-report"},
+  {t:"ワークフロー改善プランナー",d:"業務の課題をAI活用の解決策と構造化された改善計画に変換",cat:"Nonprofits",url:"https://claude.com/resources/use-cases/workflow-improvement-planner"},
+
+  {t:"シラバスの順序制約を確認",d:"シラバスを添付するとどの週が前提条件でロックされているかを表示",cat:"Education",url:"https://claude.com/resources/use-cases/plan-your-syllabus-see-which-weeks-are-locked"},
+  {t:"助成金オプションを一覧で検討",d:"資金提供者を確率・金額・締切・難易度でプロットしフィルタリング",cat:"Education",url:"https://claude.com/resources/use-cases/work-through-grant-options-in-chat-with-claude"},
+  {t:"数式を学びながら実際に適用",d:"散布図をインラインで構築し、点をドラッグして回帰フィットの変化を体験",cat:"Education",url:"https://claude.com/resources/use-cases/apply-a-formula-as-you-learn-it-in-chat-with-claude"},
+  {t:"文献レビューの議論構造を図化",d:"論文群を読み込み、主張クラスターと対立する陣営を可視化",cat:"Education",url:"https://claude.com/resources/use-cases/map-your-lit-review-mid-conversation"},
+  {t:"データをグラフ化して解釈を決定",d:"CSVをアップロードすると相関グリッドを生成し注目パターンをフラグ表示",cat:"Education",url:"https://claude.com/resources/use-cases/chart-your-data-before-you-commit"},
+  {t:"授業をインタラクティブな図解に変換",d:"概念をClaudeと一緒に整理しながら視覚的なティーチングツールを作成",cat:"Education",url:"https://claude.com/resources/use-cases/bring-your-whiteboard-lesson-to-life"},
+  {t:"説明の仕組みをインタラクティブに可視化",d:"動く部品を持つ概念を、操作可能なコントロール付きで即座に図解",cat:"Education",url:"https://claude.com/resources/use-cases/visualize-the-mechanism-behind-an-explanation-mid-chat"},
+  {t:"研究をプレゼンに変換",d:"調査結果をスライドアウトラインとスピーカーノートに翻訳",cat:"Education",url:"https://claude.com/resources/use-cases/turn-research-into-presentations"},
+  {t:"カスタム教材を作成",d:"手書き数式や授業ノートをLaTeX形式にフォーマット",cat:"Education",url:"https://claude.com/resources/use-cases/create-custom-course-materials"},
+  {t:"ケース面接を練習＋フィードバック",d:"コンサル型ケース問題を構造的フレームワークと即時フィードバックで演習",cat:"Education",url:"https://claude.com/resources/use-cases/practice-case-interviews-with-feedback"},
+  {t:"キャリアパスを計画",d:"目標とする職種からスキルギャップ・タイムライン・次のアクションを導出",cat:"Education",url:"https://claude.com/resources/use-cases/Plan-your-career-path"},
+
+  {t:"理解度をマップして弱点レッスンを生成",d:"Opusが混乱の根源を特定し、個別化された学習体験を構築",cat:"Personal",url:"https://claude.com/resources/use-cases/map-your-understanding-and-build-lessons-from-the-gaps"},
+  {t:"財務計画をシナリオでストレステスト",d:"あらゆるリスクシナリオを試し、カスケード影響を追跡する調整可能なモデルを作成",cat:"Personal",url:"https://claude.com/resources/use-cases/stress-test-your-financial-plan-across-scenarios"},
+  {t:"カスタムウェブページを作成",d:"コードを書かずにポートフォリオサイトを構築しデプロイする方法を学ぶ",cat:"Personal",url:"https://claude.com/resources/use-cases/create-a-custom-webpage"},
+  {t:"Skillsでデザインを向上",d:"デザイン原則を自動適用するスキルを設計",cat:"Personal",url:"https://claude.com/resources/use-cases/elevate-claudes-design-using-skills"},
+  {t:"インタラクティブ図解ツールを構築",d:"体内システムから分子構造まで、詳細なプロンプトから動く参照アプリを生成",cat:"Personal",url:"https://claude.com/resources/use-cases/build-interactive-diagram-tools"},
+  {t:"バケットリストアプリを自作",d:"目標トラッカーやオーガナイザーを説明するだけで動くインタラクティブツールを生成",cat:"Personal",url:"https://claude.com/resources/use-cases/build-a-custom-bucket-list-app"},
+  {t:"地域の食用植物ガイドを設計",d:"州をクリックしてカテゴリ別に参照・印刷できるインタラクティブマップを生成",cat:"Personal",url:"https://claude.com/resources/use-cases/design-a-local-foraging-guide"},
+  {t:"ギフトを賢く選ぶ",d:"メモ検索・ウェブ検索・近隣店舗案内を組み合わせて最適なプレゼントを提案",cat:"Personal",url:"https://claude.com/resources/use-cases/thoughtful-gift-giving-with-claude"},
+  {t:"デザインインスピレーションをリノベ計画に変換",d:"お気に入りのデザイン画像からコスト効果の高い改装プランを生成",cat:"Personal",url:"https://claude.com/resources/use-cases/turn-inspiration-to-design-plans"},
+  {t:"健康・運動ノートを作成",d:"特定のエクスペリメントを調査しNotesアプリに整理して保存",cat:"Personal",url:"https://claude.com/resources/use-cases/create-health-and-exercise-notes"},
+  {t:"デジタルレシピカードを作成",d:"手書きの家族レシピをデジタルフォーマットに変換して保存・共有",cat:"Personal",url:"https://claude.com/resources/use-cases/create-digital-recipe-cards"},
+  {t:"旅行の日程表を作成",d:"好みと希望アクティビティに合わせたカスタム旅行プランを生成",cat:"Personal",url:"https://claude.com/resources/use-cases/create-a-daily-travel-itinerary"},
+  {t:"ディベート練習＋フィードバック",d:"反対意見に対して自分の立場を守り、リアルタイムで批評を受ける",cat:"Personal",url:"https://claude.com/resources/use-cases/debate-practice-with-feedback"},
+  {t:"旅行先をリサーチして比較",d:"複数の目的地を画像・評価・洞察付きのスプレッドシートで整理",cat:"Personal",url:"https://claude.com/resources/use-cases/research-and-compare-travel-destinations"},
+  {t:"テキストスレッドを調査済みノートに変換",d:"メッセージを検索して回答を調査し、Notesアプリに整理",cat:"Personal",url:"https://claude.com/resources/use-cases/turn-text-threads-to-researched-notes"},
+  {t:"ビジネス財務を整理",d:"財務スプレッドシートを作成してトレンドを把握",cat:"Personal",url:"https://claude.com/resources/use-cases/organize-your-business-finances"},
+
+  {t:"ブランド素材を作成",d:"ブランドガイドラインに沿った名刺・チラシ・マーケティング素材を生成",cat:"Professional",url:"https://claude.com/resources/use-cases/Create-brand-assets"},
+  {t:"ブランドガイドラインをスキルに格納",d:"スキルにブランドガイドラインをパッケージ化して自動適用",cat:"Professional",url:"https://claude.com/resources/use-cases/package-your-brand-guidelines-in-a-skill"},
+  {t:"Claudeで何ができるか探索",d:"役割を伝えるとあなたの業務に合った機能の個別ガイドを提供",cat:"Professional",url:"https://claude.com/resources/use-cases/explore-what-claude-can-do-for-you"},
+  {t:"ブラウザのチャートとフォルダデータから分析を構築",d:"四半期売上とFRED経済指標を組み合わせてマクロ比較チャートを生成",cat:"Professional",url:"https://claude.com/resources/use-cases/build-analysis-from-browser-charts-and-folder-data"},
+  {t:"デイリーブリーフィングを自動構築",d:"Slack・Notion・チームダッシュボードを横断して毎日の優先事項を一覧化",cat:"Professional",url:"https://claude.com/resources/use-cases/build-a-daily-briefing-across-your-tools"},
+  {t:"ベンダーをバッチ処理",d:"ベンダーファイルフォルダを読み込み、トラッカー追加・契約生成・フォーム入力を自動実行",cat:"Professional",url:"https://claude.com/resources/use-cases/process-batches-of-vendors-with-cowork"},
+  {t:"市場規模をリサーチで算定",d:"質問を投げるとPPT・Excelワークブック・引用付きMarkdownの3点セットを出力",cat:"Professional",url:"https://claude.com/resources/use-cases/size-a-market-using-your-research"},
+  {t:"ツールを横断してデッキを構築",d:"複数ソースから洞察を集めてプレゼンテーションのストーリーラインを構成",cat:"Professional",url:"https://claude.com/resources/use-cases/source-insights-from-your-tools-to-build-a-deck"},
+  {t:"会社評価（科学〜財務）を実施",d:"SEC提出書類・治験データ・特許を同時に分析し矛盾点もキャッチ",cat:"Professional",url:"https://claude.com/resources/use-cases/evaluate-a-company-from-the-science-to-the-balance-sheet"},
+  {t:"プロジェクトステータスレポートを生成",d:"メール・Slack・会議メモ・プロジェクトツールを集約して進捗トラッカーを作成",cat:"Professional",url:"https://claude.com/resources/use-cases/generate-project-status-reports"},
+  {t:"コンテンツをプラットフォームをまたいで展開",d:"1つのコンテンツを異なるプラットフォーム・オーディエンス向けに複数フォーマットに変換",cat:"Professional",url:"https://claude.com/resources/use-cases/adapt-content-across-platforms"},
+  {t:"ユーザーフィードバックのパターンを分析",d:"大量のフィードバックからノイズと意味あるパターンを分離",cat:"Professional",url:"https://claude.com/resources/use-cases/analyze-patterns-in-user-feedback"},
+  {t:"週の準備をすばやく整える",d:"カレンダーとメールを連携して来週の優先事項と準備事項を整理",cat:"Professional",url:"https://claude.com/resources/use-cases/quickly-prep-for-your-week"},
+  {t:"競合オプションを比較・分析",d:"複数フォーマットのベンダー提案書を正規化し価格・契約条件・機能差を一覧化",cat:"Professional",url:"https://claude.com/resources/use-cases/compare-and-analyze-competing-options"},
+  {t:"インタラクティブPDFフォームを作成",d:"静的フォームをPDFリーダー上で入力できるインタラクティブフォームに変換",cat:"Professional",url:"https://claude.com/resources/use-cases/create-interactive-pdf-forms"},
+  {t:"プロセスフローチャートを作成",d:"文書化された手順を視覚的なフローチャートに変換",cat:"Professional",url:"https://claude.com/resources/use-cases/create-a-process-flowchart"},
+  {t:"メールをイベントトラッカーに変換",d:"メールスレッドから日程・場所・物流情報を抽出してトラッカーを構築",cat:"Professional",url:"https://claude.com/resources/use-cases/turn-emails-into-an-event-tracker"},
+  {t:"社内ニュースレターを作成",d:"全チャンネルの会社ニュースを集約して雑誌スタイルのダイジェストを生成",cat:"Professional",url:"https://claude.com/resources/use-cases/create-a-company-newsletter"},
+
+  {t:"デスクトップのファイルを整理",d:"Coworkにデスクトップへのアクセスを許可するとファイルを自動分類",cat:"Cowork",url:"https://claude.com/resources/use-cases/organize-files-by-whats-in-them"},
+  {t:"コンプライアンス監査用に書類を整備",d:"散在するポリシー文書・契約・記録を規制審査用に整理・命名",cat:"Cowork",url:"https://claude.com/resources/use-cases/prep-scattered-documents-for-a-compliance-audit"},
+  {t:"口座間の取引を照合",d:"銀行エクスポートと元帳ファイルを照合し差異をフラグして報告書を出力",cat:"Cowork",url:"https://claude.com/resources/use-cases/reconcile-transactions-across-your-accounts"},
+  {t:"全フィードバックチャンネルのテーマを抽出",d:"コールトランスクリプト・Slack・CRMメモ・Linearを横断しプロダクトアイデアを優先付け",cat:"Cowork",url:"https://claude.com/resources/use-cases/surface-themes-from-all-your-feedback-channels"},
+  {t:"Google Driveのファイルを整理",d:"Driveを整理しフォルダ構造を作成して重複・古いファイルをフラグ",cat:"Cowork",url:"https://claude.com/resources/use-cases/organize-files-in-google-drive"},
+
+  {t:"法律ワークフローをProjectsで整理",d:"レビュー基準をProjectsに一度アップロードすれば何百件もの審査に自動参照",cat:"Legal",url:"https://claude.com/resources/use-cases/organize-your-legal-workflows-using-projects"},
+  {t:"契約の赤入れと交渉",d:"合意事項を分析して影響のある条件を特定し、交渉ポイントを提示",cat:"Legal",url:"https://claude.com/resources/use-cases/contract-redlining-and-negotiation"},
+  {t:"証拠開示タイムラインの追跡とパターン分析",d:"大規模な証拠開示の年表を構築し文書パターンを特定",cat:"Legal",url:"https://claude.com/resources/use-cases/track-discovery-timelines-and-analyze-patterns"},
+
+  {t:"財務モデルを構築",d:"投資分析・シナリオプランニング・リスク評価を含む完全な財務モデルを作成",cat:"Finance",url:"https://claude.com/resources/use-cases/build-financial-models"},
+  {t:"投資メモを起草",d:"プラットフォームデータから会社のフォーマットに合わせた投資メモを生成",cat:"Finance",url:"https://claude.com/resources/use-cases/draft-investment-memos"},
+  {t:"継承したスプレッドシートを理解して拡張",d:"既存の数式と構造を理解した上で元のロジックを保ちながら新データを追加",cat:"Finance",url:"https://claude.com/resources/use-cases/understand-and-extend-an-inherited-spreadsheet"},
+
+  {t:"キャンペーンパフォーマンスを分析",d:"最良・最悪チャンネルを特定し次四半期の予算再配分を提案",cat:"Marketing",url:"https://claude.com/resources/use-cases/analyze-campaign-performance"},
+  {t:"コンテンツをプラットフォームをまたいで展開",d:"1つのコンテンツを複数フォーマットに変換",cat:"Marketing",url:"https://claude.com/resources/use-cases/adapt-content-across-platforms"},
+  {t:"顧客ペルソナを構築",d:"調査データから人口統計・目標・ペインポイントを合成したペルソナを作成",cat:"Marketing",url:"https://claude.com/resources/use-cases/build-customer-personas"},
+
+  {t:"営業提案プレゼンを作成",d:"データビジュアライゼーション付きの洗練されたクライアント提案デッキを生成",cat:"Sales",url:"https://claude.com/resources/use-cases/create-a-sales-proposal-presentation"},
+  {t:"商談の準備をする",d:"CRMから類似案件の詳細を取得して商談会話の準備",cat:"Sales",url:"https://claude.com/resources/use-cases/prepare-for-sales-deals"},
+  {t:"営業レポートを作成",d:"CRMからメトリクスを取得しトレンド分析と戦略的洞察付きのレポートを生成",cat:"Sales",url:"https://claude.com/resources/use-cases/create-sales-reports"},
+  {t:"バトルカードライブラリを構築",d:"失注データと競合情報から即戦力のバトルカードとトークトラックを作成",cat:"Sales",url:"https://claude.com/resources/use-cases/build-a-battle-card-library"},
+
+  {t:"新入社員オンボーディングガイドを作成",d:"会社情報と新入社員の詳細から個別化されたウェルカムガイドを生成",cat:"HR",url:"https://claude.com/resources/use-cases/create-new-hire-onboarding-guides"},
+
+  {t:"前臨床試験の分析",d:"研究プラットフォームに接続して実験全体のデータを集約し試験レポートを構築",cat:"Life Sciences",url:"https://claude.com/resources/use-cases/preclinical-study-analysis"},
+  {t:"ゲノムデータ分析",d:"遺伝子発現データを分析してパターンを特定し生物学的メカニズムの仮説を形成",cat:"Life Sciences",url:"https://claude.com/resources/use-cases/genomic-data-analysis"},
+
+  {t:"文献調査を計画",d:"関連研究を検索・優先順位付けし論文を読み進めながら証拠を整理",cat:"Research",url:"https://claude.com/resources/use-cases/plan-your-literature-review"},
+  {t:"統計を生データで検証",d:"公表された統計を生データと照合して検証する方法を学ぶ",cat:"Research",url:"https://claude.com/resources/use-cases/verify-statistics-from-raw-data"},
+  {t:"移動時間をリサーチ時間に変換",d:"モバイルでメモを録音しデスクに戻ったらClaudeが調査・成果物を作成",cat:"Research",url:"https://claude.com/resources/use-cases/turn-transit-time-into-research-time"},
+  {t:"全フィードバックのテーマを抽出",d:"複数チャンネルのパターンを横断分析してプロダクトアイデアを優先付け",cat:"Research",url:"https://claude.com/resources/use-cases/surface-themes-from-all-your-feedback-channels"},
+
+  {t:"CRMに営業コールを記録",d:"カレンダーを読み込みSalesforceの連絡先と照合してアクティビティログを下書き",cat:"Chrome",url:"https://claude.com/resources/use-cases/log-sales-calls-to-your-crm"},
+  {t:"複数サイトの製品を比較",d:"開いている複数の製品ページからスペックを読み込みGoogle Sheetsに比較表を作成",cat:"Chrome",url:"https://claude.com/resources/use-cases/compare-products-across-sites"},
+  {t:"カレンダーから準備と計画",d:"カレンダーを読みメールスレッドからコンテキストを取得して準備が必要な会議をフラグ",cat:"Chrome",url:"https://claude.com/resources/use-cases/prepare-and-plan-from-your-calendar"},
+  {t:"プロモーションメールを一括整理",d:"受信トレイをスキャンしてプロモーションメールを特定しレビュー用にフラグ",cat:"Chrome",url:"https://claude.com/resources/use-cases/clean-up-promotional-emails"},
+  {t:"分析ダッシュボードからメトリクスを取得",d:"分析ダッシュボードをナビゲートして必要な数値を抽出してサマリーを作成",cat:"Chrome",url:"https://claude.com/resources/use-cases/pull-metrics-from-analytics-dashboards"},
+  {t:"Google Driveのファイルを整理 (Chrome)",d:"Driveを整理しフォルダ構造を作成してファイルを移動し重複をフラグ",cat:"Chrome",url:"https://claude.com/resources/use-cases/organize-files-in-google-drive"},
+];
+
+const cats=["すべて","Education","Personal","Professional","Nonprofits","Finance","Legal","Marketing","Sales","HR","Life Sciences","Research","Cowork","Chrome"];
+const catLabels={"すべて":"すべて","Education":"教育","Personal":"個人","Professional":"プロフェッショナル","Nonprofits":"非営利","Finance":"財務","Legal":"法務","Marketing":"マーケ","Sales":"営業","HR":"人事","Life Sciences":"ライフサイエンス","Research":"リサーチ","Cowork":"Cowork","Chrome":"Chrome"};
+
+let active="すべて";
+
+const filtersEl=document.getElementById("filters");
+const grid=document.getElementById("grid");
+const countLabel=document.getElementById("count-label");
+
+cats.forEach(c=>{
+  const b=document.createElement("button");
+  b.className="filter-btn"+(c==="すべて"?" active":"");
+  b.textContent=catLabels[c]||c;
+  b.onclick=()=>{
+    active=c;
+    document.querySelectorAll(".filter-btn").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    render();
+  };
+  filtersEl.appendChild(b);
+});
+
+function render(){
+  const q=document.getElementById("search").value.toLowerCase();
+  const filtered=data.filter(d=>{
+    const matchCat=active==="すべて"||d.cat===active;
+    const matchQ=!q||d.t.toLowerCase().includes(q)||d.d.toLowerCase().includes(q);
+    return matchCat&&matchQ;
+  });
+  countLabel.textContent=filtered.length+"件";
+  grid.innerHTML="";
+  if(filtered.length===0){
+    grid.innerHTML='<div class="no-results">一致するユースケースがありません</div>';
+    return;
+  }
+  filtered.forEach(d=>{
+    const card=document.createElement("div");
+    card.className="card";
+    const catDisplay=catLabels[d.cat]||d.cat;
+    const catClass="cat-"+d.cat.replace(/\s+/g,"-");
+    card.innerHTML=`<span class="cat-badge ${catClass}">${catDisplay}</span><div class="card-title">${d.t}</div><div class="card-desc">${d.d}</div>`;
+    card.style.cursor="pointer";
+    card.onclick=()=>window.open(d.url,"_blank");
+    grid.appendChild(card);
+  });
+}
+
+render();
+</script>
+</body>
+</html>
